@@ -1,0 +1,27 @@
+#Build outputs & caches
+.gradle/
+.kotlin/
+build/
+app/build/
+backend/build/
+captures/
+
+#Local environment & signing secrets 
+local.properties
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+#Editor & OS temporary files
+.ideas/
+*.iml
+.DS_Store
+*~
+*.swp
+*.bak
+.idea/
+.idea/
+.env
+.env.*
+*.env

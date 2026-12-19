@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sampled from the Remnant Box logo. -->
+    <color name="midnight_navy">#FF000C2F</color>
+    <color name="ic_launcher_background">#FF000C2F</color>
+</resources>
