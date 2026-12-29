@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,9 +36,11 @@ fun RbButton(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     enabled: Boolean = true,
+    isLoading: Boolean = false,
 ) {
     Button(
-        onClick = onClick,
+        // While loading the button keeps its colour but ignores taps, so a double tap can't send twice.
+        onClick = { if (!isLoading) onClick() },
         modifier = modifier.heightIn(min = 56.dp),
         enabled = enabled,
         shape = ButtonShape,
@@ -50,11 +53,19 @@ fun RbButton(
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
         contentPadding = ButtonPadding,
     ) {
-        if (leadingIcon != null) {
-            Icon(imageVector = leadingIcon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                color = MidnightNavy,
+                strokeWidth = 2.5.dp,
+            )
+        } else {
+            if (leadingIcon != null) {
+                Icon(imageVector = leadingIcon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(text = text, style = MaterialTheme.typography.labelLarge)
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -86,11 +97,16 @@ fun RbTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentColor: Color = PowderBlue,
+    enabled: Boolean = true,
 ) {
     TextButton(
         onClick = onClick,
         modifier = modifier,
-        colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = contentColor,
+            disabledContentColor = contentColor.copy(alpha = 0.5f),
+        ),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
     }

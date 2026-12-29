@@ -25,3 +25,6 @@ keystore.properties
 .env
 .env.*
 *.env
+
+# Machine-specific Remnant Box configuration
+/remnantbox.properties

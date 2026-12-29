@@ -26,10 +26,12 @@ abstract class RemnantDatabase : RoomDatabase() {
     abstract fun studySessionDao(): StudySessionDao
 
     companion object {
+        /** The single shared database used before accounts existed (0.2.x). */
         const val NAME = "remnant_box.db"
 
-        fun create(context: Context): RemnantDatabase =
-            Room.databaseBuilder(context.applicationContext, RemnantDatabase::class.java, NAME)
+        /** [name] is the database file; each account (and the guest) uses its own file. */
+        fun create(context: Context, name: String = NAME): RemnantDatabase =
+            Room.databaseBuilder(context.applicationContext, RemnantDatabase::class.java, name)
                 .build()
     }
 }

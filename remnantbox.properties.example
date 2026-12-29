@@ -1,0 +1,4 @@
+# Copy this file to remnantbox.properties and edit the values.
+githubRepo=Nexullaed/remnantbox
+apiBaseUrlDebug=https://YOUR_COMPUTER_IP:8443/
+apiBaseUrlRelease=https://YOUR_PRODUCTION_API_HOST/

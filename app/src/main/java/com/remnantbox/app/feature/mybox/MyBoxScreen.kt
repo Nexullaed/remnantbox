@@ -1,5 +1,7 @@
 package com.remnantbox.app.feature.mybox
 
+import com.remnantbox.app.core.ui.components.RbSkeletonList
+import com.remnantbox.app.core.session.LocalAccountGate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +57,7 @@ import com.remnantbox.app.data.model.SaveResult
 /** My Box, first version: the student's courses. Folders and documents are added in a later update. */
 @Composable
 fun MyBoxScreen(modifier: Modifier = Modifier) {
+   val gate = LocalAccountGate.current
     val viewModel: MyBoxViewModel = viewModel(factory = rememberAppViewModelFactory())
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -73,23 +76,32 @@ fun MyBoxScreen(modifier: Modifier = Modifier) {
         }
         item(key = "add") {
             RbButton(
-                text = "Add course",
-                onClick = {
-                    editing = null
-                    formOpen = true
-                },
-                leadingIcon = Icons.Rounded.Add,
-                modifier = Modifier
-                    .padding(horizontal = RbDimens.ScreenPadding)
-                    .fillMaxWidth(),
-            )
+    text = "Add course",
+    onClick = { formOpen = true },
+    leadingIcon = Icons.Rounded.Add,
+    modifier = Modifier
+        .padding(horizontal = RbDimens.ScreenPadding)
+        .fillMaxWidth(),
+)
         }
+	if (state.isLoading) {
+    item(key = "loading") {
+        RbSkeletonList(
+            rows = 3,
+            modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
+        )
+    }
+}
         if (!state.isLoading && state.courses.isEmpty()) {
             item(key = "empty") {
                 RbEmptyState(
                     icon = Icons.Rounded.School,
                     title = "No courses yet",
-                    message = "Add your first course, like Mathematics or Biology. It stays on this phone, even offline.",
+                    message = if (gate.isSignedIn) {
+                        "Add your first course, like Mathematics or Biology. It stays on this phone, even offline."
+                    } else {
+                        "Sign up to add courses like Mathematics or Biology and keep them safe on this phone."
+                    },
                     modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
                 )
             }
@@ -98,8 +110,8 @@ fun MyBoxScreen(modifier: Modifier = Modifier) {
             CourseCard(
                 course = course,
                 onEdit = {
-                    editing = course
-                    formOpen = true
+                        editing = course
+                        formOpen = true
                 },
                 onDelete = { deleting = course },
                 modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),

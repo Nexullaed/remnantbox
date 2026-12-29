@@ -1,5 +1,7 @@
 package com.remnantbox.app.feature.onboarding
 
+import androidx.compose.animation.core.Animatable
+import com.remnantbox.app.core.ui.components.BoxLogo
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -50,7 +52,6 @@ import com.remnantbox.app.R
 import com.remnantbox.app.core.ui.components.RbBlobs
 import com.remnantbox.app.core.ui.components.RbButton
 import com.remnantbox.app.core.ui.components.RbOutlinedButton
-import com.remnantbox.app.core.ui.components.RbTextButton
 import com.remnantbox.app.core.ui.components.WaveEdge
 import com.remnantbox.app.core.ui.components.WaveShape
 import com.remnantbox.app.core.ui.theme.MidnightNavy
@@ -103,9 +104,16 @@ private const val PhotoHeightFraction = 0.66f
 fun LandingScreen(
     onGetStarted: () -> Unit,
     onLogIn: () -> Unit,
-    onSkip: () -> Unit,
 ) {
     var page by remember { mutableIntStateOf(0) }
+	val logoProgress = remember { Animatable(0f) }
+
+LaunchedEffect(Unit) {
+    logoProgress.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 1_200),
+    )
+}
 
     // Restarts whenever the page changes, so tapping a dot also resets the timer.
     LaunchedEffect(page) {
@@ -176,13 +184,11 @@ fun LandingScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Image(
-                painter = painterResource(R.drawable.rb_logo),
-                contentDescription = "Remnant Box logo",
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-            )
+            BoxLogo(
+    modifier = Modifier.size(44.dp),
+    color = RbWhite,
+    progress = { logoProgress.value },
+)
             Spacer(Modifier.width(12.dp))
             Text(
                 text = "Remnant Box",
@@ -190,7 +196,6 @@ fun LandingScreen(
                 color = RbWhite,
             )
             Spacer(Modifier.weight(1f))
-            RbTextButton(text = "Skip", onClick = onSkip, contentColor = RbWhite)
         }
 
         // Layered wave sheet: sky blue, powder blue, then the navy sheet that holds the content.

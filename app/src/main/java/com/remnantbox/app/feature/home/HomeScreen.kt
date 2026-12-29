@@ -1,5 +1,10 @@
 package com.remnantbox.app.feature.home
 
+import androidx.compose.runtime.LaunchedEffect
+import com.remnantbox.app.core.ui.components.RbProgressWidget
+import com.remnantbox.app.core.ui.components.RbWalkthrough
+import com.remnantbox.app.core.di.rememberAppContainer
+import com.remnantbox.app.core.session.SessionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,9 +93,24 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val update by updateViewModel.update.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val container = rememberAppContainer()
+val sessionState by container.sessionManager.state.collectAsStateWithLifecycle()
+val userName = (sessionState as? SessionState.SignedIn)?.user?.username
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
-
+		LaunchedEffect(
+    state.isLoading,
+    state.progress.sessionsCompleted,
+    state.progress.sessionsPlanned,
+) {
+    if (!state.isLoading) {
+        RbProgressWidget.publish(
+            context = context,
+            done = state.progress.sessionsCompleted,
+            total = state.progress.sessionsPlanned,
+        )
+    }
+}
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = rbScreenContentPadding(),
@@ -108,8 +128,17 @@ fun HomeScreen(
             }
         }
         item(key = "welcome") {
-            WelcomeCard(modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding))
+            WelcomeCard(
+                userName = userName,
+                modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
+            )
         }
+		item(key = "walkthrough") {
+    RbWalkthrough(
+        hasContent = !state.isLoading && state.progress.sessionsPlanned > 0,
+        modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
+    )
+}
         item(key = "quick-actions") {
             QuickActions(
                 onNavigate = onNavigate,
@@ -145,7 +174,7 @@ private fun greetingForNow(): String {
 }
 
 @Composable
-private fun WelcomeCard(modifier: Modifier = Modifier) {
+private fun WelcomeCard(userName: String?, modifier: Modifier = Modifier) {
     val greeting = remember { greetingForNow() }
     val today = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()) }
 
@@ -173,7 +202,12 @@ private fun WelcomeCard(modifier: Modifier = Modifier) {
                 color = MidnightNavy.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(6.dp))
-            Text(text = greeting, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                text = if (userName != null) "$greeting, $userName" else greeting,
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "Here's your study plan for today.",

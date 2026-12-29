@@ -1,12 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
-
-val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -14,9 +6,18 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// UPDATE CHECK: put the GitHub repository that hosts your releases here, as "owner/repository"
-// (for example "ada-lovelace/remnant-box"). Leave it empty to switch the update check off.
-val updateGithubRepo = "https://github.com/Nexullaed/Remnantbox.git/RemnantBox"
+// Settings you edit live in remnantbox.properties at the project root (not in this file),
+// so update packages can replace this file without erasing them.
+val remnantSettings = Properties().apply {
+    val file = rootProject.file("remnantbox.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun setting(name: String): String = remnantSettings.getProperty(name, "").trim()
+
+/** Turns a setting into a safe Java string literal for BuildConfig. */
+fun quoted(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.remnantbox.app"
@@ -27,29 +28,19 @@ android {
         minSdk = 24
         targetSdk = 35
         // Every update you ship must have a HIGHER versionCode than the one before it.
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "GITHUB_REPO", "\"$updateGithubRepo\"")
+        buildConfigField("String", "GITHUB_REPO", quoted(setting("githubRepo")))
     }
 
-signingConfigs {
-create("release") {
-keyAlias = keystoreProperties.getProperty("keyAlias")
-keyPassword = keystoreProperties.getProperty("keyPassword")
-storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
-storePassword = keystoreProperties.getProperty("storePassword")
-}
-}
-
-buildTypes {
-release {
-signingConfig = signingConfigs.getByName("release")
-isMinifyEnabled = false
-
     buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlDebug")))
+        }
         release {
+            buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlRelease")))
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -101,13 +92,20 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    implementation(libs.androidx.security.crypto)
+
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.kotlinx.coroutines.test)
-}
-}
+
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+	implementation(libs.androidx.glance.appwidget)
 }

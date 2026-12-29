@@ -19,6 +19,7 @@ mavenCentral()
 dependencies {
 //ktor server
 implementation("io.ktor:ktor-server-core-jvm:3.6.2")
+implementation("io.ktor:ktor-server-body-limit-jvm:3.6.2")
 
 implementation("io.ktor:ktor-server-netty-jvm:3.6.2")
 
@@ -52,6 +53,10 @@ testImplementation(kotlin("test"))
 
 //password security
 implementation("de.mkammerer:argon2-jvm:2.11")
+
+//JWT authentication
+implementation("io.ktor:ktor-server-auth-jwt-jvm:3.6.2")
+implementation("io.ktor:ktor-server-auth-jvm:3.6.2")
 
 //email service -mailtrap smtp
 implementation("org.eclipse.angus:angus-mail:2.0.3")

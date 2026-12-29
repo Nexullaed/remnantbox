@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Remnant Box</string>
+    <string name="widget_description">View your weekly study session progress.</string>
 </resources>

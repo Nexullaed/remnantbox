@@ -93,29 +93,27 @@ fun PlannerScreen(
             RbScreenHeader(title = "Planner", subtitle = "Plan study sessions and tick them off.")
         }
         if (!state.isLoading && state.courses.isEmpty()) {
-            item(key = "no-courses") {
-                RbEmptyState(
-                    icon = Icons.Rounded.School,
-                    title = "Add a course first",
-                    message = "Every study session belongs to a course. Create one in My Box, then come back to plan your session.",
-                    actionLabel = "Open My Box",
-                    onAction = onOpenMyBox,
-                    modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
-                )
-            }
-        } else {
-            item(key = "add") {
-                RbButton(
-                    text = "Plan a session",
-                    onClick = { formOpen = true },
-                    leadingIcon = Icons.Rounded.Add,
-                    enabled = !state.isLoading,
-                    modifier = Modifier
-                        .padding(horizontal = RbDimens.ScreenPadding)
-                        .fillMaxWidth(),
-                )
-            }
-        }
+        item(key = "no-courses") {
+        RbEmptyState(
+            icon = Icons.Rounded.CalendarMonth,
+            title = "No courses yet",
+            message = "Create a course in My Box before planning a study session.",
+            modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
+        )
+    }
+} else {
+    item(key = "add") {
+        RbButton(
+            text = "Plan a session",
+            onClick = { formOpen = true },
+            leadingIcon = Icons.Rounded.Add,
+            enabled = !state.isLoading,
+            modifier = Modifier
+                .padding(horizontal = RbDimens.ScreenPadding)
+                .fillMaxWidth(),
+        )
+    }
+}
 
         if (!state.isLoading && state.courses.isNotEmpty() && state.upcoming.isEmpty()) {
             item(key = "empty") {
@@ -133,8 +131,13 @@ fun PlannerScreen(
                 SessionCard(
                     session = session,
                     nowMillis = now,
-                    onToggleDone = { viewModel.setCompleted(session.id, !session.isCompleted) },
-                    onDelete = { deleting = session },
+                onToggleDone = {
+    viewModel.setCompleted(session.id, !session.isCompleted)
+},
+onDelete = {
+    deleting = session
+},
+
                     modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
                 )
             }
@@ -145,8 +148,13 @@ fun PlannerScreen(
                 SessionCard(
                     session = session,
                     nowMillis = now,
-                    onToggleDone = { viewModel.setCompleted(session.id, !session.isCompleted) },
-                    onDelete = { deleting = session },
+                    onToggleDone = {
+    viewModel.setCompleted(session.id, !session.isCompleted)
+},
+onDelete = {
+    deleting = session
+},
+
                     modifier = Modifier.padding(horizontal = RbDimens.ScreenPadding),
                 )
             }

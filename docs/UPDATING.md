@@ -9,7 +9,7 @@ appears. **Update now** opens the release page in the browser, where the student
 installs it over the existing app. **Later** hides the card until the next start.
 Offline, or if GitHub cannot be reached, nothing is shown and the app works as normal.
 
-One-time setup: in `app/build.gradle.kts` set `val updateGithubRepo = "owner/repository"`.
+One-time setup: in `remnantbox.properties` set `githubRepo=owner/repository`.
 
 ## Release checklist
 1. In `app/build.gradle.kts` raise `versionCode` (always +1) and `versionName` (for example `0.2.1`).
