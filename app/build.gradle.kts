@@ -18,7 +18,10 @@ fun setting(name: String): String = remnantSettings.getProperty(name, "").trim()
 /** Turns a setting into a safe Java string literal for BuildConfig. */
 fun quoted(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-
+val releaseStoreFile = System.getenv("REMNANTBOX_STORE_FILE")
+val releaseStorePassword = System.getenv("REMNANTBOX_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("REMNANTBOX_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("REMNANTBOX_KEY_PASSWORD")
 android {
     namespace = "com.remnantbox.app"
     compileSdk = 35
@@ -34,18 +37,35 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GITHUB_REPO", quoted(setting("githubRepo")))
     }
+    signingConfigs {
+        create("release") {
+            if (!releaseStoreFile.isNullOrBlank()) {
+                storeFile = file(releaseStoreFile)
+            }
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
 
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlDebug")))
         }
         release {
-            buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlRelease")))
-            isMinifyEnabled = false
-            proguardFiles(
+            signingConfig = signingConfigs.getByName("release")
+                buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlRelease")))
+                isMinifyEnabled = false
+                proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+             "proguard-rules.pro"
             )
+        }
+        create("staging") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("release")
+            buildConfigField("String", "API_BASE_URL", quoted(setting("apiBaseUrlStaging")))
+            matchingFallbacks += listOf("release")
         }
     }
 
@@ -107,5 +127,5 @@ dependencies {
     implementation(libs.retrofit.gson)
     implementation(libs.okhttp)
     implementation(libs.gson)
-	implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.appwidget)
 }
